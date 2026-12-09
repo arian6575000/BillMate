@@ -2,8 +2,8 @@
 import * as SecureStore from "expo-secure-store";
 import { hasFeature, Payload, Reason, verifyLicense, VerifyResult } from "./licenseCore";
 import { getDeviceId, getLegacyDeviceId } from "./deviceId";
-import { hubActivate, hubSync, isHubBlocked } from "./hubClient";
-import { evalTrial, TrialState } from "./trialCore";
+import { hubActivate, hubSync, hubTrial, isHubBlocked } from "./hubClient";
+import { evalTrial, mergeStart, TrialState } from "./trialCore";
 import { ACCEPT_LEGACY_DEVICE_ID, KEY_CONFIGURED, PROJECT_CODE, PUBLIC_KEY_HEX } from "./config";
 
 export type CheckResult = VerifyResult | { ok: false; reason: "config" | "blocked" };
@@ -56,20 +56,33 @@ export async function refreshFromHub(): Promise<boolean> {
   return hubSync(await getDeviceId(), saved);
 }
 
-/** Free trial state. Only meaningful while no license is saved. */
+/** Saves the earliest known trial start locally (never moves it later). */
+async function saveStart(local: number | undefined, server: number | undefined): Promise<number | undefined> {
+  const start = mergeStart(local, server);
+  if (start !== undefined && start !== local) await SecureStore.setItemAsync(K_TRIAL, String(start), opts);
+  return start;
+}
+
+/**
+ * Free trial state. Only meaningful while no license is saved.
+ * The start time is kept on the device AND (when the Hub supports it) on the server, so clearing data or reinstalling cannot restart the demo.
+ */
 export async function getTrialState(): Promise<TrialState> {
   const [st, seen] = await Promise.all([SecureStore.getItemAsync(K_TRIAL, opts), SecureStore.getItemAsync(K_LASTSEEN, opts)]);
-  const start = st ? parseInt(st, 10) || undefined : undefined;
+  let start = st ? parseInt(st, 10) || undefined : undefined;
   const lastSeen = seen ? parseInt(seen, 10) || undefined : undefined;
+  if (start === undefined) start = await saveStart(start, await hubTrial(await getDeviceId(), false)); // fresh install: does the server already know this device?
   const r = evalTrial(start, Date.now(), lastSeen);
   if (r.status !== "clock") await SecureStore.setItemAsync(K_LASTSEEN, String(Math.max(Date.now(), lastSeen ?? 0)), opts);
   return r;
 }
 
-/** Starts the one-time trial. Does nothing if it was already started (even if it has ended). */
+/** Starts the one-time trial. Does nothing if it was already started (even if it has ended), here or on the server. */
 export async function startTrial(): Promise<TrialState> {
-  const existing = await SecureStore.getItemAsync(K_TRIAL, opts);
-  if (!existing) await SecureStore.setItemAsync(K_TRIAL, String(Date.now()), opts);
+  const st = await SecureStore.getItemAsync(K_TRIAL, opts);
+  const local = st ? parseInt(st, 10) || undefined : undefined;
+  const server = await hubTrial(await getDeviceId(), true);
+  await saveStart(local, server ?? (local === undefined ? Date.now() : undefined));
   return getTrialState();
 }
 

@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import * as Application from "expo-application";
 import { HUB_URL, PROJECT_CODE } from "./config";
 import { HubVerdict, interpretHubReply, shouldSync } from "./hubCore";
+import { parseServerStart } from "./trialCore";
 
 const K_BLOCK = "mpos_hub_block";
 const K_SYNC = "mpos_hub_sync";
@@ -28,6 +29,20 @@ const payload = (deviceId: string, licenseKey: string) => ({
   machine_id: deviceId, license_key: licenseKey, project_code: PROJECT_CODE,
   app_version: Application.nativeApplicationVersion ?? "", platform: "apk",
 });
+
+/**
+ * Server-side record of the one-time demo, so reinstalling or clearing app data cannot restart it.
+ * Needs the Hub trial endpoint (see docs/HUB_TRIAL_ENDPOINT.md). Returns the first start time (ms), or undefined when the Hub is
+ * unreachable or has no such endpoint: the app then relies on the local record only (fail-open).
+ */
+export async function hubTrial(deviceId: string, register: boolean): Promise<number | undefined> {
+  if (!HUB_URL) return undefined;
+  const r = register
+    ? await call("POST", "/trial", { machine_id: deviceId, project_code: PROJECT_CODE })
+    : await call("GET", `/trial/${encodeURIComponent(deviceId)}?project_code=${encodeURIComponent(PROJECT_CODE)}`);
+  if (!r || r.http < 200 || r.http >= 300 || !r.json || typeof r.json !== "object") return undefined;
+  return parseServerStart((r.json as { started_at?: unknown }).started_at);
+}
 
 export async function isHubBlocked(): Promise<boolean> {
   try { return (await SecureStore.getItemAsync(K_BLOCK, opts)) === "1"; } catch { return false; }
