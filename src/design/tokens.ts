@@ -1,28 +1,41 @@
 // "Aurora" design tokens: deep indigo brand with an amber accent. Light theme only.
 export const color = {
-  bg: '#F4F5FB',
+  bg: '#F1F5F7',
   surface: '#FFFFFF',
-  surfaceAlt: '#F8F9FD',
-  line: '#E6E8F2',
-  lineStrong: '#D3D6E6',
-  ink: '#15172B',
-  soft: '#4C506B',
-  faint: '#80849E',
-  placeholder: '#A9ACC2',
-  primary: '#5546E8',
-  primaryDark: '#3F31C6',
-  primaryTint: '#EEECFD',
-  primaryTint2: '#DAD6FB',
+  surfaceAlt: '#F6F9FA',
+  line: '#E2E8EC',
+  lineStrong: '#CAD5DB',
+  ink: '#0B1F2A',
+  soft: '#44596A',
+  faint: '#74889A',
+  placeholder: '#A2B1BC',
+  primary: '#0F766E',
+  primaryDark: '#0B5A54',
+  primaryTint: '#E2F3F0',
+  primaryTint2: '#C3E4DF',
   onPrimary: '#FFFFFF',
-  hero: '#1B1842',
-  accent: '#FFB020',
-  success: '#0F9D6B', successTint: '#E1F5EC',
-  warning: '#C98200', warningTint: '#FFF3D6',
-  danger: '#E0414B', dangerTint: '#FDE8EA',
-  info: '#1F7AE0', infoTint: '#E4F0FD',
-  violet: '#8B4CF0', violetTint: '#F1E9FE',
-  scrim: 'rgba(15,16,40,0.5)',
+  hero: '#0A2B33',
+  heroEnd: '#0F766E',
+  accent: '#F5A524',
+  success: '#12905F', successTint: '#E0F4EA',
+  warning: '#B97500', warningTint: '#FFF1D2',
+  danger: '#D6404A', dangerTint: '#FCE8EA',
+  info: '#2563EB', infoTint: '#E5EDFD',
+  violet: '#6D56D6', violetTint: '#ECE8FB',
+  scrim: 'rgba(8,24,32,0.5)',
 } as const;
+
+export const shadow = {
+  sm: { shadowColor: '#0B1F2A', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  md: { shadowColor: '#0B1F2A', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+} as const;
+export const TONES = ['primary', 'info', 'warning', 'violet', 'success', 'danger'] as const;
+export type Tone = (typeof TONES)[number];
+/** Stable colour for a category / product so the grid is easy to scan. */
+export const toneOf = (key: string | null | undefined): Tone => {
+  let h = 0; for (const c of key ?? '') h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return TONES[h % TONES.length];
+};
 
 export const radius = { xs: 8, sm: 12, md: 16, lg: 22, xl: 30, pill: 999 } as const;
 export const space = (n: number) => n * 4;
