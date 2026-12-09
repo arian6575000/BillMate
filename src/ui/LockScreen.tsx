@@ -54,7 +54,7 @@ export function LockScreen({ onUnlock, onErase }: { onUnlock: () => void; onEras
           <Txt v="small" color={color.danger} style={{ minHeight: 28 }}>{wait > 0 ? t('pinWait').replace('{n}', String(wait)) : msg}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: 252, gap: 12, justifyContent: 'center' }}>
             {keys.map((k) => (
-              <Pressable key={k} onPress={() => press(k)} style={({ pressed }) => [styles.key, pressed && { backgroundColor: 'rgba(85,70,232,0.18)' }]}>
+              <Pressable key={k} onPress={() => press(k)} style={({ pressed }) => [styles.key, pressed && { backgroundColor: 'rgba(15,118,110,0.18)' }]}>
                 {k === 'back' ? <Ionicons name="backspace-outline" size={24} color={color.soft} /> : k === 'clear' ? <Txt v="h3" color={color.soft}>C</Txt> : <Txt v="h1">{k}</Txt>}
               </Pressable>
             ))}
@@ -67,4 +67,4 @@ export function LockScreen({ onUnlock, onErase }: { onUnlock: () => void; onEras
     </View>
   );
 }
-const styles = StyleSheet.create({ key: { width: 72, height: 56, borderRadius: 18, backgroundColor: 'rgba(85,70,232,0.08)', alignItems: 'center', justifyContent: 'center' } });
+const styles = StyleSheet.create({ key: { width: 72, height: 56, borderRadius: 18, backgroundColor: 'rgba(15,118,110,0.08)', alignItems: 'center', justifyContent: 'center' } });

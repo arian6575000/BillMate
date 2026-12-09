@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, Chip, ChipRow, Divider, EmptyState, Field, Grid, IconTile, Page, Row, SearchBar, Segmented, Sheet, Soft, Stepper, Txt, color, radius, tap, useLayout, type IconName } from '../design';
+import { Button, Card, Chip, ChipRow, Divider, EmptyState, Field, Grid, IconTile, Page, Row, SearchBar, Segmented, Sheet, Soft, Stepper, Txt, color, radius, shadow, tap, toneOf, useLayout, type IconName } from '../design';
 import { useStore } from '../ctx/Store';
 import { useApp } from '../ctx/AppContext';
 import { useLoad } from '../lib/hooks';
@@ -55,17 +55,17 @@ export default function Sell() {
   );
 
   const grid = (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: L.gutter, paddingBottom: 100, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ paddingHorizontal: L.gutter, paddingBottom: 96, gap: 12 }} keyboardShouldPersistTaps="handled">
       <SearchBar value={q} onChangeText={setQ} placeholder="Search products" />
       <ChipRow><Chip label="All" selected={cat === 'all'} onPress={() => setCat('all')} />{(d?.cats ?? []).map((c) => <Chip key={c.id} label={c.name} selected={cat === c.id} onPress={() => setCat(c.id)} />)}</ChipRow>
       {products.length ? (
         <Grid min={L.cls === 'compact' ? 140 : 160} gap={10}>{products.map((p) => {
           const n = cart.find((l) => l.id === p.id)?.qty ?? 0;
           return (
-            <Pressable key={p.id} onPress={() => { tap(); add(p); }} style={({ pressed }) => ({ backgroundColor: color.surface, borderRadius: radius.lg, borderWidth: 2, borderColor: n ? color.primary : color.line, padding: 12, gap: 8, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-              <Row justify="space-between"><IconTile icon={p.icon as IconName} size={46} />{n ? <View style={{ backgroundColor: color.primary, borderRadius: 12, minWidth: 24, height: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><Txt v="smallM" color="#fff">{n}</Txt></View> : null}</Row>
+            <Pressable key={p.id} accessibilityLabel={`Add ${p.name}`} onPress={() => { tap(); add(p); }} style={({ pressed }) => ({ backgroundColor: color.surface, borderRadius: radius.lg, borderWidth: 2, borderColor: n ? color.primary : color.line, padding: 12, gap: 10, ...shadow.sm, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+              <Row justify="space-between" align="flex-start"><IconTile icon={p.icon as IconName} size={48} tone={toneOf(p.category_id ?? p.id)} />{n ? <View style={{ backgroundColor: color.primary, borderRadius: 13, minWidth: 26, height: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 }}><Txt v="smallM" color="#fff">{n}</Txt></View> : null}</Row>
               <Txt v="bodyM" lines={2} style={{ minHeight: 42 }}>{p.name}</Txt>
-              <Txt v="h3" num color={color.primary}>{moneyMinor(p.price)}</Txt>
+              <View style={{ alignSelf: 'flex-start', backgroundColor: color.primaryTint, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="smallM" num color={color.primaryDark}>{moneyMinor(p.price)}</Txt></View>
             </Pressable>
           );
         })}</Grid>
@@ -78,7 +78,13 @@ export default function Sell() {
       <View style={{ flex: 1, flexDirection: 'row' }}>
         <View style={{ flex: 1 }}>
           {grid}
-          {!L.wide && cart.length ? <View style={{ position: 'absolute', left: L.gutter, right: L.gutter, bottom: 34 }}><Button size="lg" icon="cart" label={`${count} items · ${moneyMinor(t.total)}`} trailingIcon="arrow-forward" onPress={() => setOpen(true)} /></View> : null}
+          {!L.wide && cart.length ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="View cart" onPress={() => { tap('medium'); setOpen(true); }} style={{ position: 'absolute', left: L.gutter, right: L.gutter, bottom: 14, height: 62, borderRadius: radius.xl, backgroundColor: color.hero, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 12, ...shadow.md }}>
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' }}><Txt v="h3" color="#fff">{count}</Txt></View>
+              <View style={{ flex: 1 }}><Txt v="tiny" color="#9FD3CC">View cart</Txt><Txt v="h3" color="#fff" num>{moneyMinor(t.total)}</Txt></View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color.accent, borderRadius: radius.pill, paddingHorizontal: 16, height: 40 }}><Txt v="smallM" color={color.ink}>Checkout</Txt></View>
+            </Pressable>
+          ) : null}
         </View>
         {L.wide ? (
           <View style={{ width: 360, padding: 16, backgroundColor: color.surface, borderLeftWidth: 1, borderColor: color.line, gap: 12 }}>
@@ -96,8 +102,8 @@ export default function Sell() {
         <Divider />
         <Segmented items={[['takeaway', 'Takeaway'], ['dinein', 'Dine in'], ['delivery', 'Delivery']]} value={type} onChange={setType} />
         <Row align="flex-start">
-          <View style={{ flex: 1 }}><Field label="Customer (optional)" value={name} onChangeText={setName} /></View>
-          <View style={{ flex: 1 }}><Field label="Phone (optional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" /></View>
+          <View style={{ flex: 1, minWidth: 0 }}><Field label="Customer (optional)" value={name} onChangeText={setName} /></View>
+          <View style={{ flex: 1, minWidth: 0 }}><Field label="Phone (optional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" /></View>
         </Row>
         <Field label="Discount" prefix="Rs" value={discount} onChangeText={setDiscount} keyboardType="decimal-pad" />
         <Txt v="smallM" color={color.soft}>Payment method</Txt>

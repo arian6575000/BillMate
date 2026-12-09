@@ -61,8 +61,8 @@ export default function Products() {
         {form ? <>
           <Field label="Name" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
           <Row align="flex-start">
-            <View style={{ flex: 1 }}><Field label="Sale price" prefix="Rs" keyboardType="decimal-pad" value={form.price} onChangeText={(price) => setForm({ ...form, price })} /></View>
-            <View style={{ flex: 1 }}><Field label="Cost (optional)" prefix="Rs" keyboardType="decimal-pad" value={form.cost} onChangeText={(cost) => setForm({ ...form, cost })} /></View>
+            <View style={{ flex: 1, minWidth: 0 }}><Field label="Sale price" prefix="Rs" keyboardType="decimal-pad" value={form.price} onChangeText={(price) => setForm({ ...form, price })} /></View>
+            <View style={{ flex: 1, minWidth: 0 }}><Field label="Cost (optional)" prefix="Rs" keyboardType="decimal-pad" value={form.cost} onChangeText={(cost) => setForm({ ...form, cost })} /></View>
           </Row>
           {cats.length ? <View style={{ gap: 6 }}><Txt v="smallM" color={color.soft}>Category</Txt><ChipRow>{cats.map((c) => <Chip key={c.id} label={c.name} selected={form.cat === c.id} onPress={() => setForm({ ...form, cat: c.id })} />)}</ChipRow></View> : null}
           <View style={{ gap: 6 }}>
