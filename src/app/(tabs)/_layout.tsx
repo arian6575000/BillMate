@@ -3,7 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { color, font, shadow, tap, type IconName } from '../../design';
+import { LinearGradient } from 'expo-linear-gradient';
+import { color, font, grad, shadow, tap, type IconName } from '../../design';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../ctx/Store';
 
@@ -30,7 +31,8 @@ function Bar({ state, navigateToTab }: BottomTabBarProps) {
             <Pressable key={r.key} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: focused }}
               onPress={() => { tap(); navigateToTab(r.key); }} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
               {main ? (
-                <View style={{ width: 54, height: 54, borderRadius: 27, marginTop: -26, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: color.surface, ...shadow.md }}>
+                <View style={{ width: 54, height: 54, borderRadius: 27, marginTop: -26, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: color.surface, ...shadow.md }}>
+                  <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 27 }} />
                   <Ionicons name={on} size={28} color="#fff" />
                   {count ? <View style={{ position: 'absolute', top: -6, right: -6, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 5, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.surface }}><Text style={{ fontFamily: font.bold, fontSize: 11, color: color.ink }}>{count}</Text></View> : null}
                 </View>

@@ -1,33 +1,36 @@
-// "Aurora" design tokens: deep indigo brand with an amber accent. Light theme only.
+// "Ember" design tokens: orange-to-red gradient brand on a warm light surface. Light theme only.
 export const color = {
-  bg: '#F1F5F7',
+  bg: '#FBF6F3',
   surface: '#FFFFFF',
-  surfaceAlt: '#F6F9FA',
-  line: '#E2E8EC',
-  lineStrong: '#CAD5DB',
-  ink: '#0B1F2A',
-  soft: '#44596A',
-  faint: '#74889A',
-  placeholder: '#A2B1BC',
-  primary: '#0F766E',
-  primaryDark: '#0B5A54',
-  primaryTint: '#E2F3F0',
-  primaryTint2: '#C3E4DF',
+  surfaceAlt: '#FFF9F6',
+  line: '#F0E4DD',
+  lineStrong: '#E2D2C8',
+  ink: '#2A1410',
+  soft: '#5E463E',
+  faint: '#8F766C',
+  placeholder: '#BBA79E',
+  primary: '#EA5A1E',
+  primaryDark: '#B8340F',
+  primaryTint: '#FFEFE6',
+  primaryTint2: '#FFD6C0',
   onPrimary: '#FFFFFF',
-  hero: '#0A2B33',
-  heroEnd: '#0F766E',
-  accent: '#F5A524',
+  hero: '#FF8A1F',
+  heroEnd: '#E11D48',
+  accent: '#FFD166',
   success: '#12905F', successTint: '#E0F4EA',
-  warning: '#B97500', warningTint: '#FFF1D2',
-  danger: '#D6404A', dangerTint: '#FCE8EA',
+  warning: '#B45309', warningTint: '#FFF1D2',
+  danger: '#BE123C', dangerTint: '#FDE7EC',
   info: '#2563EB', infoTint: '#E5EDFD',
   violet: '#6D56D6', violetTint: '#ECE8FB',
-  scrim: 'rgba(8,24,32,0.5)',
+  scrim: 'rgba(42,20,16,0.5)',
 } as const;
 
+/** Brand gradient (orange -> red) used by primary buttons, the centre tab and hero cards. */
+export const grad = ['#FF8A1F', '#F03E3E'] as const;
+
 export const shadow = {
-  sm: { shadowColor: '#0B1F2A', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  md: { shadowColor: '#0B1F2A', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  sm: { shadowColor: '#7A2A0C', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  md: { shadowColor: '#7A2A0C', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
 } as const;
 export const TONES = ['primary', 'info', 'warning', 'violet', 'success', 'danger'] as const;
 export type Tone = (typeof TONES)[number];
@@ -37,7 +40,7 @@ export const toneOf = (key: string | null | undefined): Tone => {
   return TONES[h % TONES.length];
 };
 
-export const radius = { xs: 8, sm: 12, md: 16, lg: 22, xl: 30, pill: 999 } as const;
+export const radius = { xs: 8, sm: 12, md: 16, lg: 24, xl: 32, pill: 999 } as const;
 export const space = (n: number) => n * 4;
 
 export const font = {
