@@ -1,0 +1,24 @@
+{
+  "project": {
+    "name": "BillMate",
+    "code": "billmate",
+    "platform": "android_apk",
+    "icon": "receipt",
+    "description": "BillMate: billing, products, history and profit for fast food and cafes (offline, Android).",
+    "current_version": "1.0.0",
+    "min_supported_version": "1.0.0"
+  },
+  "permission_schema": [
+    {
+      "module": "billing",
+      "label": "Billing",
+      "icon": "receipt",
+      "description": "BillMate features.",
+      "features": [
+        { "key": "billing.print", "label": "Print & Share", "description": "Thermal print, PDF and WhatsApp bill", "default": true },
+        { "key": "billing.expenses", "label": "Expenses", "description": "Expense entry", "default": true },
+        { "key": "billing.reports", "label": "Profit Reports", "description": "Cost and profit figures", "default": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "BillMate",
+    "slug": "billmate",
+    "scheme": "billmate",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F4F5FB"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.retailx.billmate"
+    },
+    "android": {
+      "package": "com.retailx.billmate",
+      "adaptiveIcon": {
+        "backgroundColor": "#5546E8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_CONNECT"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock BillMate with Face ID"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Take a photo of the payment proof.",
+          "photosPermission": "Attach a payment proof from your gallery.",
+          "microphonePermission": false
+        }
+      ],
+      "./plugins/withReleaseSigning.js"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
