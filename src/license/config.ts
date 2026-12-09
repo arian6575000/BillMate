@@ -3,7 +3,7 @@
 // PUBLIC_KEY_HEX: Ed25519 PUBLIC key (64 hex chars) of the "billmate" project. Paste yours here, or run `npm run license:project`.
 // Never put a private key here. Until a real key is set no license can be activated (the 7-day trial still works).
 export const PROJECT_CODE = "billmate";
-export const PUBLIC_KEY_HEX = "";
+export const PUBLIC_KEY_HEX = "e655dca6b20e92e5b5f1b854651eaa1f60a14a35eb3fc010b7a4530fca7afdd5";
 // =======================================
 // DEVICE_PREFIX: app name at the start of the Device ID ("BillMate-87A9-F285-E2DF"); unique per app.
 export const DEVICE_PREFIX = "BillMate";
