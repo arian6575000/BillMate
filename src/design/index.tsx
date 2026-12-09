@@ -8,11 +8,13 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { color, font, radius, typeScale, type Variant, type Weight } from './tokens';
+import { LinearGradient } from 'expo-linear-gradient';
+import { color, font, radius, shadow, toneOf, typeScale, type Tone, type Variant, type Weight } from './tokens';
 import { useLayout } from './layout';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
-export { color, radius, font };
+export { color, radius, font, shadow, toneOf };
+export type { Tone };
 export { useLayout } from './layout';
 
 export const tap = (kind: 'light' | 'medium' | 'success' = 'light') => {
@@ -42,9 +44,9 @@ export const Spacer = ({ h = 12 }: { h?: number }) => <View style={{ height: h }
 export const Divider = ({ style }: { style?: StyleProp<ViewStyle> }) => <View style={[{ height: StyleSheet.hairlineWidth * 2, backgroundColor: color.line }, style]} />;
 
 export function Card({ children, style, onPress, pad = 16, tone }: { children?: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; pad?: number; tone?: 'primary' | 'plain' }) {
-  const base: ViewStyle = { backgroundColor: tone === 'primary' ? color.primaryTint : color.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: tone === 'primary' ? color.primaryTint2 : color.line, padding: pad };
+  const base: ViewStyle = { backgroundColor: tone === 'primary' ? color.primaryTint : color.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: tone === 'primary' ? color.primaryTint2 : color.line, padding: pad, ...(tone === 'primary' ? null : shadow.sm) };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
-  return <Pressable onPress={() => { tap(); onPress(); }} android_ripple={{ color: 'rgba(85,70,232,0.10)' }} style={({ pressed }) => [base, pressed && { backgroundColor: color.primaryTint }, style]}>{children}</Pressable>;
+  return <Pressable onPress={() => { tap(); onPress(); }} android_ripple={{ color: 'rgba(15,118,110,0.10)' }} style={({ pressed }) => [base, pressed && { backgroundColor: color.primaryTint }, style]}>{children}</Pressable>;
 }
 
 // ------------------------------------------------------------------ Buttons
@@ -95,7 +97,7 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
 }
 export function Segmented<T extends string>({ items, value, onChange }: { items: [T, string][]; value: T; onChange: (v: T) => void }) {
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: '#E9EAF5', borderRadius: radius.md, padding: 4 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: '#E4EAEE', borderRadius: radius.md, padding: 4 }}>
       {items.map(([k, l]) => (
         <Pressable key={k} onPress={() => { tap(); onChange(k); }} style={{ flex: 1, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: value === k ? color.surface : 'transparent' }}>
           <Text style={{ fontFamily: value === k ? font.bold : font.medium, color: value === k ? color.primaryDark : color.soft, fontSize: 14 }}>{l}</Text>
@@ -137,9 +139,9 @@ export function ListRow({ title, sub, leading, trailing, onPress, chevron, last,
       {chevron ? <Ionicons name="chevron-forward" size={18} color={color.placeholder} /> : null}
     </View>
   );
-  return onPress ? <Pressable onPress={() => { tap(); onPress(); }} android_ripple={{ color: 'rgba(85,70,232,0.08)' }}>{inner}</Pressable> : inner;
+  return onPress ? <Pressable onPress={() => { tap(); onPress(); }} android_ripple={{ color: 'rgba(15,118,110,0.08)' }}>{inner}</Pressable> : inner;
 }
-export const ListCard = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[{ backgroundColor: color.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: color.line, overflow: 'hidden' }, style]}>{children}</View>;
+export const ListCard = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[{ backgroundColor: color.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: color.line, overflow: 'hidden', ...shadow.sm }, style]}>{children}</View>;
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
@@ -188,7 +190,7 @@ export function Field({ label, hint, error, prefix, suffix, style, multiline, ..
       {label ? <Txt v="smallM" color={color.soft}>{label}</Txt> : null}
       <View style={{ flexDirection: 'row', alignItems: multiline ? 'flex-start' : 'center', backgroundColor: color.surface, borderRadius: radius.md, borderWidth: focus || error ? 2 : 1, borderColor: error ? color.danger : focus ? color.primary : color.lineStrong, paddingHorizontal: focus || error ? 13 : 14 }}>
         {prefix ? <Txt color={color.faint} style={{ marginRight: 6 }}>{prefix}</Txt> : null}
-        <TextInput {...rest} multiline={multiline} placeholderTextColor={color.placeholder} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+        <TextInput accessibilityLabel={label} {...rest} multiline={multiline} placeholderTextColor={color.placeholder} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
           style={[{ flex: 1, minHeight: multiline ? 88 : 48, paddingVertical: multiline ? 12 : 0, fontFamily: font.regular, fontSize: 16, color: color.ink, textAlignVertical: multiline ? 'top' : 'center' }, style]} />
         {suffix ? <Txt color={color.faint} style={{ marginLeft: 6 }}>{suffix}</Txt> : null}
       </View>
@@ -293,16 +295,39 @@ export function Banner({ tone = 'info', icon, text, action, onAction }: { tone?:
   );
 }
 
-/** Large dark summary card used at the top of Home. */
+/** Large gradient summary card used at the top of Home. */
 export function HeroCard({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
   return (
-    <View style={{ backgroundColor: color.hero, borderRadius: radius.xl, padding: 22, overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', right: -50, top: -60, width: 190, height: 190, borderRadius: 95, backgroundColor: color.primary, opacity: 0.55 }} />
-      <View style={{ position: 'absolute', right: 40, bottom: -70, width: 120, height: 120, borderRadius: 60, backgroundColor: color.accent, opacity: 0.18 }} />
-      <Txt v="label" color="#BDB9F5" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>{label}</Txt>
+    <LinearGradient colors={[color.hero, color.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius.xl, padding: 22, overflow: 'hidden', ...shadow.md }}>
+      <View style={{ position: 'absolute', right: -40, top: -50, width: 170, height: 170, borderRadius: 85, backgroundColor: '#fff', opacity: 0.07 }} />
+      <View style={{ position: 'absolute', right: 50, bottom: -60, width: 110, height: 110, borderRadius: 55, backgroundColor: color.accent, opacity: 0.22 }} />
+      <Txt v="label" color="#9FD3CC" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>{label}</Txt>
       <Txt v="display" color="#fff" num lines={1} style={{ fontSize: 36, lineHeight: 44, marginTop: 4 }}>{value}</Txt>
       {children}
+    </LinearGradient>
+  );
+}
+
+/** Small translucent stat shown inside HeroCard. */
+export function HeroStat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  return (
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 12 }}>
+      <Ionicons name={icon} size={18} color="#CFEDE8" />
+      <View style={{ flex: 1 }}>
+        <Txt v="tiny" color="#9FD3CC" lines={1}>{label}</Txt>
+        <Txt v="smallM" color="#fff" num lines={1}>{value}</Txt>
+      </View>
     </View>
+  );
+}
+
+/** Tappable shortcut tile (icon above label). */
+export function QuickAction({ icon, label, tone = 'primary', onPress }: { icon: IconName; label: string; tone?: Tone; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, backgroundColor: color.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: color.line, ...shadow.sm, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+      <IconTile icon={icon} tone={tone} size={46} />
+      <Txt v="smallM" lines={1}>{label}</Txt>
+    </Pressable>
   );
 }
 
