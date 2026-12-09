@@ -79,9 +79,9 @@ export default function Sell() {
         <View style={{ flex: 1 }}>
           {grid}
           {!L.wide && cart.length ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="View cart" onPress={() => { tap('medium'); setOpen(true); }} style={{ position: 'absolute', left: L.gutter, right: L.gutter, bottom: 14, height: 62, borderRadius: radius.xl, backgroundColor: color.hero, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 12, ...shadow.md }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="View cart" onPress={() => { tap('medium'); setOpen(true); }} style={{ position: 'absolute', left: L.gutter, right: L.gutter, bottom: 14, height: 62, borderRadius: radius.xl, backgroundColor: color.ink, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 12, ...shadow.md }}>
               <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' }}><Txt v="h3" color="#fff">{count}</Txt></View>
-              <View style={{ flex: 1 }}><Txt v="tiny" color="#9FD3CC">View cart</Txt><Txt v="h3" color="#fff" num>{moneyMinor(t.total)}</Txt></View>
+              <View style={{ flex: 1 }}><Txt v="tiny" color="#FFD9C4">View cart</Txt><Txt v="h3" color="#fff" num>{moneyMinor(t.total)}</Txt></View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color.accent, borderRadius: radius.pill, paddingHorizontal: 16, height: 40 }}><Txt v="smallM" color={color.ink}>Checkout</Txt></View>
             </Pressable>
           ) : null}
