@@ -1,30 +1,46 @@
-// "Aurora" design tokens: deep indigo brand with an amber accent. Light theme only.
+// "Ember" design tokens: orange-to-red gradient brand on a warm light surface. Light theme only.
 export const color = {
-  bg: '#F4F5FB',
+  bg: '#FBF6F3',
   surface: '#FFFFFF',
-  surfaceAlt: '#F8F9FD',
-  line: '#E6E8F2',
-  lineStrong: '#D3D6E6',
-  ink: '#15172B',
-  soft: '#4C506B',
-  faint: '#80849E',
-  placeholder: '#A9ACC2',
-  primary: '#5546E8',
-  primaryDark: '#3F31C6',
-  primaryTint: '#EEECFD',
-  primaryTint2: '#DAD6FB',
+  surfaceAlt: '#FFF9F6',
+  line: '#F0E4DD',
+  lineStrong: '#E2D2C8',
+  ink: '#2A1410',
+  soft: '#5E463E',
+  faint: '#8F766C',
+  placeholder: '#BBA79E',
+  primary: '#EA5A1E',
+  primaryDark: '#B8340F',
+  primaryTint: '#FFEFE6',
+  primaryTint2: '#FFD6C0',
   onPrimary: '#FFFFFF',
-  hero: '#1B1842',
-  accent: '#FFB020',
-  success: '#0F9D6B', successTint: '#E1F5EC',
-  warning: '#C98200', warningTint: '#FFF3D6',
-  danger: '#E0414B', dangerTint: '#FDE8EA',
-  info: '#1F7AE0', infoTint: '#E4F0FD',
-  violet: '#8B4CF0', violetTint: '#F1E9FE',
-  scrim: 'rgba(15,16,40,0.5)',
+  hero: '#FF8A1F',
+  heroEnd: '#E11D48',
+  accent: '#FFD166',
+  success: '#12905F', successTint: '#E0F4EA',
+  warning: '#B45309', warningTint: '#FFF1D2',
+  danger: '#BE123C', dangerTint: '#FDE7EC',
+  info: '#2563EB', infoTint: '#E5EDFD',
+  violet: '#6D56D6', violetTint: '#ECE8FB',
+  scrim: 'rgba(42,20,16,0.5)',
 } as const;
 
-export const radius = { xs: 8, sm: 12, md: 16, lg: 22, xl: 30, pill: 999 } as const;
+/** Brand gradient (orange -> red) used by primary buttons, the centre tab and hero cards. */
+export const grad = ['#FF8A1F', '#F03E3E'] as const;
+
+export const shadow = {
+  sm: { shadowColor: '#7A2A0C', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  md: { shadowColor: '#7A2A0C', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+} as const;
+export const TONES = ['primary', 'info', 'warning', 'violet', 'success', 'danger'] as const;
+export type Tone = (typeof TONES)[number];
+/** Stable colour for a category / product so the grid is easy to scan. */
+export const toneOf = (key: string | null | undefined): Tone => {
+  let h = 0; for (const c of key ?? '') h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return TONES[h % TONES.length];
+};
+
+export const radius = { xs: 8, sm: 12, md: 16, lg: 24, xl: 32, pill: 999 } as const;
 export const space = (n: number) => n * 4;
 
 export const font = {

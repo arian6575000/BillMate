@@ -4,7 +4,7 @@ import { AppState, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { useApp } from '../ctx/AppContext';
-import { Button, Card, Field, Loading, Page, Row, Soft, Txt, color } from '../design';
+import { Button, Card, Field, IconTile, Loading, Page, Row, Soft, Txt, color } from '../design';
 import { CREDIT } from '../lib/brand';
 import { getDeviceId } from './deviceId';
 import { activateLicense, CheckResult, checkSavedLicense, getTrialState, REASON_KEYS, refreshFromHub, startTrial } from './licenseClient';
@@ -91,6 +91,17 @@ export default function LicenseGate({ children }: { children: ReactNode }) {
   return (
     <Page title={t('licTitle')} subtitle="BillMate" large>
       <View style={{ gap: 14 }}>
+        <Row gap={12} style={{ marginBottom: 2 }}>
+          <IconTile icon="receipt" size={52} />
+          <View style={{ flex: 1 }}><Txt v="h2">Welcome to BillMate</Txt><Soft>Fast billing for your cafe or food shop.</Soft></View>
+        </Row>
+        {trial.status === 'unused' && !error && !entering ? (
+          <Card tone="primary" style={{ gap: 10 }}>
+            <Txt v="h3">Try it free</Txt>
+            <Soft>{t('trialHint')}</Soft>
+            <Button icon="time-outline" label={t('trialStart')} onPress={beginTrial} loading={busy} />
+          </Card>
+        ) : null}
         <Card style={{ gap: 10 }}>
           <Txt v="smallM" color={color.soft}>{t('licDeviceId')}</Txt>
           <Txt v="h2" color={color.primary} center selectable>{deviceId || '...'}</Txt>
@@ -108,12 +119,6 @@ export default function LicenseGate({ children }: { children: ReactNode }) {
             <Button icon="key" label={t('licActivate')} onPress={activate} loading={busy} disabled={!input.trim()} style={{ flex: 1 }} />
           </Row>
         </Card>
-        {trial.status === 'unused' && !error ? (
-          <Card tone="primary" style={{ gap: 10 }}>
-            <Soft>{t('trialHint')}</Soft>
-            <Button icon="time-outline" label={t('trialStart')} onPress={beginTrial} loading={busy} />
-          </Card>
-        ) : null}
         {entering ? <Button variant="ghost" icon="arrow-back" label="Back to demo" onPress={() => { setEntering(false); setError(''); }} /> : null}
         <Soft center>{CREDIT}</Soft>
       </View>

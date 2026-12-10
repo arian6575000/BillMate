@@ -17,3 +17,16 @@ export function evalTrial(start: number | undefined, now: number, lastSeen?: num
   if (now >= end) return { status: 'expired' };
   return { status: 'active', daysLeft: Math.max(1, Math.ceil((end - now) / DAY)) };
 }
+
+/** Parses a start time sent by the Hub: unix seconds, unix ms or an ISO date string. Anything else (or a future time) is ignored. */
+export function parseServerStart(v: unknown, now = Date.now()): number | undefined {
+  let ms: number | undefined;
+  if (typeof v === 'number' && Number.isFinite(v) && v > 0) ms = v < 1e11 ? v * 1000 : v;
+  else if (typeof v === 'string' && v.trim()) { const t = Date.parse(v); if (!Number.isNaN(t)) ms = t; }
+  return ms !== undefined && ms <= now + SKEW ? ms : undefined;
+}
+
+/** The earliest known start wins, so reinstalling or clearing data can never extend the trial. */
+export function mergeStart(local: number | undefined, server: number | undefined): number | undefined {
+  return local === undefined ? server : server === undefined ? local : Math.min(local, server);
+}
