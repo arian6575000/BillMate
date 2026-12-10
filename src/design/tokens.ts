@@ -1,8 +1,8 @@
-// "Ember" design tokens: orange-to-red gradient brand on a warm light surface. Light theme only.
+// "Ember" design tokens: orange-to-red gradient brand on a clean white surface. Light theme only.
 export const color = {
-  bg: '#FBF6F3',
+  bg: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceAlt: '#FFF9F6',
+  surfaceAlt: '#FAF7F5',
   line: '#F0E4DD',
   lineStrong: '#E2D2C8',
   ink: '#2A1410',
@@ -29,8 +29,8 @@ export const color = {
 export const grad = ['#FF8A1F', '#F03E3E'] as const;
 
 export const shadow = {
-  sm: { shadowColor: '#7A2A0C', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  md: { shadowColor: '#7A2A0C', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  sm: { shadowColor: '#7A2A0C', shadowOpacity: 0.045, shadowRadius: 6, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  md: { shadowColor: '#7A2A0C', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, elevation: 6 },
 } as const;
 export const TONES = ['primary', 'info', 'warning', 'violet', 'success', 'danger'] as const;
 export type Tone = (typeof TONES)[number];
