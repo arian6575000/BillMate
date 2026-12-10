@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, Chip, ChipRow, Divider, EmptyState, Field, Grid, IconTile, Page, Row, SearchBar, Segmented, Sheet, Soft, Stepper, Txt, color, radius, shadow, tap, toneOf, useLayout, type IconName } from '../design';
+import { Button, Card, Chip, ChipRow, Divider, EmptyState, Field, Grid, Page, Row, SearchBar, Segmented, Sheet, Soft, Stepper, Txt, color, radius, shadow, tap, useLayout } from '../design';
 import { useStore } from '../ctx/Store';
 import { useApp } from '../ctx/AppContext';
 import { useLoad } from '../lib/hooks';
@@ -10,6 +10,7 @@ import { createBill, listCategories, listProducts, totals, type Method, type Ord
 import { moneyMinor, parseMinor } from '../lib/format';
 import { removeProof } from '../lib/attachments';
 import { ProofPicker } from '../ui/ProofPicker';
+import { ProductThumb } from '../ui/ProductThumb';
 
 export default function Sell() {
   const { db, shop, cart, add, setQty, clearCart } = useStore(); const { toast } = useApp(); const L = useLayout();
@@ -62,10 +63,15 @@ export default function Sell() {
         <Grid min={L.cls === 'compact' ? 140 : 160} gap={10}>{products.map((p) => {
           const n = cart.find((l) => l.id === p.id)?.qty ?? 0;
           return (
-            <Pressable key={p.id} accessibilityLabel={`Add ${p.name}`} onPress={() => { tap(); add(p); }} style={({ pressed }) => ({ backgroundColor: color.surface, borderRadius: radius.lg, borderWidth: 2, borderColor: n ? color.primary : color.line, padding: 12, gap: 10, ...shadow.sm, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-              <Row justify="space-between" align="flex-start"><IconTile icon={p.icon as IconName} size={48} tone={toneOf(p.category_id ?? p.id)} />{n ? <View style={{ backgroundColor: color.primary, borderRadius: 13, minWidth: 26, height: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 }}><Txt v="smallM" color="#fff">{n}</Txt></View> : null}</Row>
-              <Txt v="bodyM" lines={2} style={{ minHeight: 42 }}>{p.name}</Txt>
-              <View style={{ alignSelf: 'flex-start', backgroundColor: color.primaryTint, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="smallM" num color={color.primaryDark}>{moneyMinor(p.price)}</Txt></View>
+            <Pressable key={p.id} accessibilityLabel={`Add ${p.name}`} onPress={() => { tap(); add(p); }} style={({ pressed }) => ({ backgroundColor: color.surface, borderRadius: radius.lg, borderWidth: n ? 2 : 1, borderColor: n ? color.primary : color.line, overflow: 'hidden', ...shadow.sm, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+              <View>
+                <ProductThumb p={p} height={88} />
+                {n ? <View style={{ position: 'absolute', right: 8, top: 8, backgroundColor: color.primary, borderRadius: 13, minWidth: 26, height: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 }}><Txt v="smallM" color="#fff">{n}</Txt></View> : null}
+              </View>
+              <View style={{ padding: 10, gap: 6 }}>
+                <Txt v="bodyM" lines={2} style={{ minHeight: 42 }}>{p.name}</Txt>
+                <Txt v="h3" num color={color.primary}>{moneyMinor(p.price)}</Txt>
+              </View>
             </Pressable>
           );
         })}</Grid>

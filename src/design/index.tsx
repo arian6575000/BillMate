@@ -120,6 +120,43 @@ export function IconTile({ icon, tone = 'primary', size = 44 }: { icon: IconName
   return <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: m[0], alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={size * 0.5} color={m[1]} /></View>;
 }
 
+/** [background, foreground] colours of a tone. */
+export const toneColors = (t: Tone): [string, string] => ({ primary: [color.primaryTint, color.primary], success: [color.successTint, color.success], info: [color.infoTint, color.info], warning: [color.warningTint, color.warning], danger: [color.dangerTint, color.danger], violet: [color.violetTint, color.violet] } as Record<Tone, [string, string]>)[t];
+
+/**
+ * Settings-style row that shows the saved value and turns into an input on tap. Saves on blur / Done; nothing to press twice.
+ * onSave may return false to reject the value (the row then shows the old one again).
+ */
+export function EditRow({ icon, label, value, onSave, placeholder = 'Tap to add', keyboardType, prefix, suffix, last, multiline }: {
+  icon: IconName; label: string; value: string; onSave: (v: string) => void | boolean | Promise<void | boolean>; placeholder?: string; keyboardType?: TextInputProps['keyboardType']; prefix?: string; suffix?: string; last?: boolean; multiline?: boolean;
+}) {
+  const [editing, setEditing] = useState(false); const [draft, setDraft] = useState(value);
+  useEffect(() => { if (!editing) setDraft(value); }, [value, editing]);
+  const commit = async () => {
+    setEditing(false);
+    const v = draft.trim();
+    if (v === value.trim()) return;
+    const ok = await onSave(v);
+    if (ok === false) setDraft(value);
+  };
+  return (
+    <Pressable accessibilityLabel={label} onPress={() => { if (!editing) { tap(); setEditing(true); } }} android_ripple={{ color: 'rgba(234,90,30,0.08)' }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth * 2, borderBottomColor: color.line, backgroundColor: editing ? color.primaryTint : 'transparent' }}>
+      <IconTile icon={icon} size={38} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Txt v="tiny" color={editing ? color.primaryDark : color.faint}>{label}</Txt>
+        {editing ? (
+          <TextInput accessibilityLabel={`${label} input`} autoFocus value={draft} onChangeText={setDraft} onBlur={commit} onSubmitEditing={commit} blurOnSubmit returnKeyType="done" keyboardType={keyboardType} multiline={multiline}
+            placeholder={placeholder} placeholderTextColor={color.placeholder} style={{ fontFamily: font.medium, fontSize: 16, color: color.ink, paddingVertical: 2, paddingHorizontal: 0 }} />
+        ) : (
+          <Txt v="bodyM" color={value ? color.ink : color.placeholder} lines={2}>{value ? `${prefix ?? ''}${value}${suffix ?? ''}` : placeholder}</Txt>
+        )}
+      </View>
+      {editing ? <Pressable onPress={commit} hitSlop={10}><Ionicons name="checkmark-circle" size={26} color={color.primary} /></Pressable> : <Ionicons name="create-outline" size={18} color={color.placeholder} />}
+    </Pressable>
+  );
+}
+
 // ------------------------------------------------------------------ Stepper, Money
 export function Stepper({ value, onChange, min = 0, max = 99, size = 36 }: { value: number; onChange: (n: number) => void; min?: number; max?: number; size?: number }) {
   const b = (icon: IconName, d: number, on: boolean) => (
