@@ -21,6 +21,9 @@ import { CREDIT } from '../src/lib/brand';
   await saveProduct(db, { id: 'p', category_id: 'c', name: 'Zinger', price: 45000, cost: 25000, icon: 'fast-food', available: 1 });
   await deleteCategory(db, 'c');
   assert.equal((await listProducts(db))[0].category_id, null);
+  assert.equal((await listProducts(db))[0].image, '');
+  await saveProduct(db, { id: 'p', category_id: null, name: 'Zinger', price: 45000, cost: 25000, icon: 'fast-food', available: 1, image: 'file:///photo.jpg' });
+  assert.equal((await listProducts(db))[0].image, 'file:///photo.jpg');
 
   const items = [{ name: 'Zinger', qty: 2, price: 45000, cost: 25000 }];
   const base = { orderType: 'takeaway' as const, customerName: '', customerPhone: '', discount: 0, taxBps: 0, items };

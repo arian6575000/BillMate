@@ -31,6 +31,8 @@ const MIGRATIONS: string[] = [
   CREATE TABLE expenses (id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, amount INTEGER NOT NULL, created_at INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0);
   CREATE INDEX idx_expenses_at ON expenses(created_at);
   `,
+  // v2: optional product photo (file uri in app storage)
+  `ALTER TABLE products ADD COLUMN image TEXT NOT NULL DEFAULT '';`,
 ];
 
 export async function migrate(d: Db): Promise<void> {

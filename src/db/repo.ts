@@ -2,7 +2,7 @@
 import type { Db } from './schema';
 
 export type Category = { id: string; name: string };
-export type Product = { id: string; category_id: string | null; name: string; price: number; cost: number; icon: string; available: number };
+export type Product = { id: string; category_id: string | null; name: string; price: number; cost: number; icon: string; available: number; image?: string };
 export type OrderType = 'takeaway' | 'dinein' | 'delivery';
 export type Method = 'cash' | 'online';
 export type Bill = {
@@ -35,7 +35,7 @@ export async function saveShop(db: Db, shop: Shop) {
 
 export const listCategories = (db: Db) => db.getAllAsync<Category>('SELECT id, name FROM categories WHERE deleted = 0 ORDER BY name');
 export const listProducts = (db: Db) =>
-  db.getAllAsync<Product>('SELECT id, category_id, name, price, cost, icon, available FROM products WHERE deleted = 0 ORDER BY name');
+  db.getAllAsync<Product>('SELECT id, category_id, name, price, cost, icon, available, image FROM products WHERE deleted = 0 ORDER BY name');
 
 export async function saveCategory(db: Db, c: Category) {
   await db.runAsync('INSERT OR REPLACE INTO categories (id, name, deleted) VALUES (?, ?, 0)', [c.id, c.name.trim()]);
@@ -45,8 +45,8 @@ export async function deleteCategory(db: Db, id: string) {
   await db.runAsync('UPDATE products SET category_id = NULL WHERE category_id = ?', [id]);
 }
 export async function saveProduct(db: Db, p: Product) {
-  await db.runAsync('INSERT OR REPLACE INTO products (id, category_id, name, price, cost, icon, available, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, 0)',
-    [p.id, p.category_id, p.name.trim(), p.price, p.cost, p.icon, p.available]);
+  await db.runAsync('INSERT OR REPLACE INTO products (id, category_id, name, price, cost, icon, available, image, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)',
+    [p.id, p.category_id, p.name.trim(), p.price, p.cost, p.icon, p.available, p.image ?? '']);
 }
 export const deleteProduct = async (db: Db, id: string) => { await db.runAsync('UPDATE products SET deleted = 1 WHERE id = ?', [id]); };
 
