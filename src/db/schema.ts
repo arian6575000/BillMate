@@ -33,6 +33,8 @@ const MIGRATIONS: string[] = [
   `,
   // v2: optional product photo (file uri in app storage)
   `ALTER TABLE products ADD COLUMN image TEXT NOT NULL DEFAULT '';`,
+  // v3: optional per-bill reference (vehicle no., IMEI, table no.... depends on the business type)
+  `ALTER TABLE bills ADD COLUMN ref TEXT NOT NULL DEFAULT '';`,
 ];
 
 export async function migrate(d: Db): Promise<void> {

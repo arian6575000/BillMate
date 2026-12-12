@@ -3,8 +3,11 @@ import type { Bill, BillItem, Shop } from '../db/repo';
 import { CREDIT } from './brand';
 import { moneyMinor } from './format';
 import { dateTime } from './range';
+import { getProfile, typeLabel } from '../business';
 
-export const TYPE_LABEL = { takeaway: 'Takeaway', dinein: 'Dine in', delivery: 'Delivery' } as const;
+// Printed and PDF bills stay in English: thermal printers only take ASCII text.
+const kind = (shop: Shop, bill: Bill) => typeLabel(getProfile(shop.business), bill.order_type);
+const refLabel = (shop: Shop) => getProfile(shop.business)?.ref?.en ?? 'Ref';
 const amt = (n: number) => moneyMinor(n).replace(/^(-?)Rs /, '$1').replace(/\.00$/, '');
 
 /** Fixed-width receipt: 32 columns on 58 mm paper, 48 on 80 mm. */
@@ -16,7 +19,8 @@ export function receiptText(shop: Shop, bill: Bill, items: BillItem[]): string {
   const out = [center(shop.name || 'BillMate')];
   if (shop.address) out.push(center(shop.address));
   if (shop.phone) out.push(center(shop.phone));
-  out.push(line, pair(`Bill #${bill.number}`, TYPE_LABEL[bill.order_type]), dateTime(bill.created_at));
+  out.push(line, pair(`Bill #${bill.number}`, kind(shop, bill)), dateTime(bill.created_at));
+  if (bill.ref) out.push(`${refLabel(shop)}: ${bill.ref}`);
   if (bill.customer_name || bill.customer_phone) out.push(`${bill.customer_name} ${bill.customer_phone}`.trim());
   if (bill.voided) out.push(center('*** CANCELLED ***'));
   out.push(line);
@@ -42,7 +46,7 @@ export function receiptHtml(shop: Shop, bill: Bill, items: BillItem[]): string {
   td,th{padding:5px 0;text-align:left;border-bottom:1px solid #eee} .r{text-align:right;white-space:nowrap} .total td{font-weight:bold;font-size:16px}
   .credit{margin-top:18px;border-top:1px dashed #999;padding-top:8px;text-align:center;font-size:11px;color:#666}</style></head><body>
   <h1>${esc(shop.name || 'BillMate')}</h1><div class="c">${esc([shop.address, shop.phone].filter(Boolean).join(' | '))}</div>
-  <table>${row(`Bill #${bill.number}`, TYPE_LABEL[bill.order_type])}${row('Date', dateTime(bill.created_at))}
+  <table>${row(`Bill #${bill.number}`, kind(shop, bill))}${row('Date', dateTime(bill.created_at))}${bill.ref ? row(refLabel(shop), bill.ref) : ''}
   ${bill.customer_name || bill.customer_phone ? row('Customer', `${bill.customer_name} ${bill.customer_phone}`.trim()) : ''}</table>
   ${bill.voided ? '<h1>CANCELLED</h1>' : ''}
   <table><tr><th>Item</th><th class="r">Qty x Price</th><th class="r">Amount</th></tr>

@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { color, font, grad, shadow, tap, type IconName } from '../../design';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../ctx/Store';
+import { tr, URDU_FONT, useLang } from '../../lib/lang';
 
 const TABS: Record<string, [string, IconName, IconName]> = {
   index: ['Home', 'grid-outline', 'grid'],
@@ -18,7 +19,7 @@ const TABS: Record<string, [string, IconName, IconName]> = {
 
 /** Floating tab bar. In this Expo Router version the bar gets `navigateToTab`, not a `navigation` object. */
 function Bar({ state, navigateToTab }: BottomTabBarProps) {
-  const ins = useSafeAreaInsets();
+  const ins = useSafeAreaInsets(); const { ur } = useLang();
   const count = useStore().cart.reduce((n, l) => n + l.qty, 0);
   return (
     <View style={{ backgroundColor: color.bg, paddingHorizontal: 12, paddingTop: 6, paddingBottom: Math.max(ins.bottom, 10) }}>
@@ -41,7 +42,7 @@ function Bar({ state, navigateToTab }: BottomTabBarProps) {
                   <Ionicons name={focused ? on : off} size={21} color={focused ? color.primary : color.faint} />
                 </View>
               )}
-              <Text style={{ fontFamily: focused ? font.bold : font.medium, fontSize: 11, color: focused || main ? color.primary : color.faint }}>{label}</Text>
+              <Text style={{ fontFamily: ur ? URDU_FONT : focused ? font.bold : font.medium, fontSize: 11, lineHeight: ur ? 22 : undefined, color: focused || main ? color.primary : color.faint }}>{tr(label)}</Text>
             </Pressable>
           );
         })}

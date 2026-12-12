@@ -11,6 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { color, font, grad, radius, shadow, toneOf, typeScale, type Tone, type Variant, type Weight } from './tokens';
 import { useLayout } from './layout';
+import { tr, URDU_FONT, useLang } from '../lib/lang';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export { color, radius, font, shadow, toneOf, grad };
@@ -27,10 +28,10 @@ export const tap = (kind: 'light' | 'medium' | 'success' = 'light') => {
 // ------------------------------------------------------------------ Text
 interface TxtProps { children?: React.ReactNode; v?: Variant; color?: string; weight?: Weight; center?: boolean; lines?: number; style?: StyleProp<TextStyle>; num?: boolean; selectable?: boolean }
 export function Txt({ children, v = 'body', color: c = color.ink, weight, center, lines, style, num, selectable }: TxtProps) {
-  const t = typeScale[v];
+  const t = typeScale[v]; const { ur } = useLang();
   return (
-    <Text selectable={selectable} numberOfLines={lines} style={[{ fontFamily: font[weight ?? t.weight], fontSize: t.size, lineHeight: t.line, color: c, textAlign: center ? 'center' : 'left' }, num && { fontVariant: ['tabular-nums'] }, style]}>
-      {children}
+    <Text selectable={selectable} numberOfLines={lines} style={[{ fontFamily: ur ? URDU_FONT : font[weight ?? t.weight], fontSize: t.size, lineHeight: ur ? Math.round(t.size * 1.9) : t.line, color: c, textAlign: center ? 'center' : ur ? 'right' : 'left', writingDirection: ur ? 'rtl' : 'ltr' }, num && { fontVariant: ['tabular-nums'] }, style]}>
+      {typeof children === 'string' ? tr(children) : children}
     </Text>
   );
 }
@@ -38,7 +39,8 @@ export const Soft = (p: TxtProps) => <Txt v="small" color={color.faint} {...p} /
 
 // ------------------------------------------------------------------ Layout bits
 export function Row({ children, style, gap = 10, align = 'center', wrap, justify }: { children?: React.ReactNode; style?: StyleProp<ViewStyle>; gap?: number; align?: ViewStyle['alignItems']; wrap?: boolean; justify?: ViewStyle['justifyContent'] }) {
-  return <View style={[{ flexDirection: 'row', alignItems: align, gap, flexWrap: wrap ? 'wrap' : 'nowrap', justifyContent: justify }, style]}>{children}</View>;
+  const { ur } = useLang();
+  return <View style={[{ flexDirection: ur ? 'row-reverse' : 'row', alignItems: align, gap, flexWrap: wrap ? 'wrap' : 'nowrap', justifyContent: justify }, style]}>{children}</View>;
 }
 export const Spacer = ({ h = 12 }: { h?: number }) => <View style={{ height: h }} />;
 export const Divider = ({ style }: { style?: StyleProp<ViewStyle> }) => <View style={[{ height: StyleSheet.hairlineWidth * 2, backgroundColor: color.line }, style]} />;
@@ -59,7 +61,7 @@ const BTN: Record<BtnVariant, { bg: string; fg: string; border?: string }> = {
 };
 export function Button({ label, icon, trailingIcon, onPress, variant = 'primary', size = 'md', loading, disabled, block, style }: BtnProps) {
   const c = BTN[variant]; const h = size === 'lg' ? 56 : size === 'md' ? 48 : 38; const fs = size === 'sm' ? 13.5 : 15.5;
-  const off = disabled || loading;
+  const off = disabled || loading; const { ur } = useLang();
   return (
     <Pressable disabled={off} onPress={() => { tap(variant === 'primary' || variant === 'success' ? 'medium' : 'light'); onPress?.(); }}
       android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
@@ -67,7 +69,7 @@ export function Button({ label, icon, trailingIcon, onPress, variant = 'primary'
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden', opacity: off ? 0.45 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, block && { alignSelf: 'stretch' }, style]}>
       {variant === 'primary' ? <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
       {loading ? <ActivityIndicator color={c.fg} /> : icon ? <Ionicons name={icon} size={size === 'sm' ? 16 : 19} color={c.fg} /> : null}
-      {label ? <Text style={{ color: c.fg, fontFamily: font.semibold, fontSize: fs }} numberOfLines={1}>{label}</Text> : null}
+      {label ? <Text style={{ color: c.fg, fontFamily: ur ? URDU_FONT : font.semibold, fontSize: fs, lineHeight: ur ? Math.round(fs * 1.9) : undefined }} numberOfLines={1}>{tr(label)}</Text> : null}
       {trailingIcon && !loading ? <Ionicons name={trailingIcon} size={18} color={c.fg} /> : null}
     </Pressable>
   );
@@ -84,11 +86,11 @@ export function IconButton({ icon, onPress, tint = color.ink, bg, size = 40, bad
 
 // ------------------------------------------------------------------ Chips, segments, badges
 export function Chip({ label, selected, onPress, icon, count, tint }: { label: string; selected?: boolean; onPress?: () => void; icon?: IconName; count?: number; tint?: string }) {
-  const bg = selected ? (tint ?? color.primary) : color.surface; const fg = selected ? '#fff' : color.soft;
+  const bg = selected ? (tint ?? color.primary) : color.surface; const fg = selected ? '#fff' : color.soft; const { ur } = useLang();
   return (
     <Pressable onPress={() => { tap(); onPress?.(); }} style={{ height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: bg, borderWidth: 1, borderColor: selected ? (tint ?? color.primary) : color.line, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
-      <Text style={{ color: fg, fontFamily: font.semibold, fontSize: 13.5 }}>{label}</Text>
+      <Text style={{ color: fg, fontFamily: ur ? URDU_FONT : font.semibold, fontSize: 13.5, lineHeight: ur ? 26 : undefined }}>{tr(label)}</Text>
       {count !== undefined ? <View style={{ backgroundColor: selected ? 'rgba(255,255,255,0.28)' : color.primaryTint, borderRadius: 9, paddingHorizontal: 6, minWidth: 18, alignItems: 'center' }}><Text style={{ color: selected ? '#fff' : color.primaryDark, fontFamily: font.bold, fontSize: 11.5 }}>{count}</Text></View> : null}
     </Pressable>
   );
@@ -97,21 +99,23 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>{children}</ScrollView>;
 }
 export function Segmented<T extends string>({ items, value, onChange }: { items: [T, string][]; value: T; onChange: (v: T) => void }) {
+  const { ur } = useLang();
   return (
     <View style={{ flexDirection: 'row', backgroundColor: '#F5E9E2', borderRadius: radius.md, padding: 4 }}>
       {items.map(([k, l]) => (
         <Pressable key={k} onPress={() => { tap(); onChange(k); }} style={{ flex: 1, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: value === k ? color.surface : 'transparent' }}>
-          <Text style={{ fontFamily: value === k ? font.bold : font.medium, color: value === k ? color.primaryDark : color.soft, fontSize: 14 }}>{l}</Text>
+          <Text style={{ fontFamily: ur ? URDU_FONT : value === k ? font.bold : font.medium, color: value === k ? color.primaryDark : color.soft, fontSize: 14, lineHeight: ur ? 27 : undefined }}>{tr(l)}</Text>
         </Pressable>
       ))}
     </View>
   );
 }
 export function Pill({ label, fg, bg, icon }: { label: string; fg: string; bg: string; icon?: IconName }) {
+  const { ur } = useLang();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' }}>
       {icon ? <Ionicons name={icon} size={12} color={fg} /> : null}
-      <Text style={{ color: fg, fontFamily: font.semibold, fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: fg, fontFamily: ur ? URDU_FONT : font.semibold, fontSize: 12, lineHeight: ur ? 22 : undefined }}>{tr(label)}</Text>
     </View>
   );
 }
@@ -130,7 +134,7 @@ export const toneColors = (t: Tone): [string, string] => ({ primary: [color.prim
 export function EditRow({ icon, label, value, onSave, placeholder = 'Tap to add', keyboardType, prefix, suffix, last, multiline }: {
   icon: IconName; label: string; value: string; onSave: (v: string) => void | boolean | Promise<void | boolean>; placeholder?: string; keyboardType?: TextInputProps['keyboardType']; prefix?: string; suffix?: string; last?: boolean; multiline?: boolean;
 }) {
-  const [editing, setEditing] = useState(false); const [draft, setDraft] = useState(value);
+  const [editing, setEditing] = useState(false); const [draft, setDraft] = useState(value); const { ur } = useLang();
   useEffect(() => { if (!editing) setDraft(value); }, [value, editing]);
   const commit = async () => {
     setEditing(false);
@@ -141,13 +145,13 @@ export function EditRow({ icon, label, value, onSave, placeholder = 'Tap to add'
   };
   return (
     <Pressable accessibilityLabel={label} onPress={() => { if (!editing) { tap(); setEditing(true); } }} android_ripple={{ color: 'rgba(234,90,30,0.08)' }}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth * 2, borderBottomColor: color.line, backgroundColor: editing ? color.primaryTint : 'transparent' }}>
+      style={{ flexDirection: ur ? 'row-reverse' : 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth * 2, borderBottomColor: color.line, backgroundColor: editing ? color.primaryTint : 'transparent' }}>
       <IconTile icon={icon} size={38} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Txt v="tiny" color={editing ? color.primaryDark : color.faint}>{label}</Txt>
         {editing ? (
           <TextInput accessibilityLabel={`${label} input`} autoFocus value={draft} onChangeText={setDraft} onBlur={commit} onSubmitEditing={commit} blurOnSubmit returnKeyType="done" keyboardType={keyboardType} multiline={multiline}
-            placeholder={placeholder} placeholderTextColor={color.placeholder} style={{ fontFamily: font.medium, fontSize: 16, color: color.ink, paddingVertical: 2, paddingHorizontal: 0 }} />
+            placeholder={tr(placeholder)} placeholderTextColor={color.placeholder} style={{ fontFamily: ur ? URDU_FONT : font.medium, fontSize: 16, color: color.ink, paddingVertical: 2, paddingHorizontal: 0, textAlign: ur ? 'right' : 'left' }} />
         ) : (
           <Txt v="bodyM" color={value ? color.ink : color.placeholder} lines={2}>{value ? `${prefix ?? ''}${value}${suffix ?? ''}` : placeholder}</Txt>
         )}
@@ -169,12 +173,13 @@ export function Stepper({ value, onChange, min = 0, max = 99, size = 36 }: { val
 
 // ------------------------------------------------------------------ Lists
 export function ListRow({ title, sub, leading, trailing, onPress, chevron, last, danger }: { title: string; sub?: string; leading?: React.ReactNode; trailing?: React.ReactNode; onPress?: () => void; chevron?: boolean; last?: boolean; danger?: boolean }) {
+  const { ur } = useLang();
   const inner = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth * 2, borderBottomColor: color.line }}>
+    <View style={{ flexDirection: ur ? 'row-reverse' : 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth * 2, borderBottomColor: color.line }}>
       {leading}
       <View style={{ flex: 1 }}><Txt v="bodyM" color={danger ? color.danger : color.ink} lines={1}>{title}</Txt>{sub ? <Soft lines={2}>{sub}</Soft> : null}</View>
       {trailing}
-      {chevron ? <Ionicons name="chevron-forward" size={18} color={color.placeholder} /> : null}
+      {chevron ? <Ionicons name={ur ? 'chevron-back' : 'chevron-forward'} size={18} color={color.placeholder} /> : null}
     </View>
   );
   return onPress ? <Pressable onPress={() => { tap(); onPress(); }} android_ripple={{ color: 'rgba(234,90,30,0.08)' }}>{inner}</Pressable> : inner;
@@ -221,15 +226,15 @@ export const Loading = () => <View style={{ flex: 1, alignItems: 'center', justi
 
 // ------------------------------------------------------------------ Inputs
 interface FieldProps extends TextInputProps { label?: string; hint?: string; error?: string; prefix?: string; suffix?: string }
-export function Field({ label, hint, error, prefix, suffix, style, multiline, ...rest }: FieldProps) {
-  const [focus, setFocus] = useState(false);
+export function Field({ label, hint, error, prefix, suffix, style, multiline, placeholder, ...rest }: FieldProps) {
+  const [focus, setFocus] = useState(false); const { ur } = useLang();
   return (
     <View style={{ gap: 6 }}>
       {label ? <Txt v="smallM" color={color.soft}>{label}</Txt> : null}
-      <View style={{ flexDirection: 'row', alignItems: multiline ? 'flex-start' : 'center', backgroundColor: color.surface, borderRadius: radius.md, borderWidth: focus || error ? 2 : 1, borderColor: error ? color.danger : focus ? color.primary : color.lineStrong, paddingHorizontal: focus || error ? 13 : 14 }}>
+      <View style={{ flexDirection: ur ? 'row-reverse' : 'row', alignItems: multiline ? 'flex-start' : 'center', backgroundColor: color.surface, borderRadius: radius.md, borderWidth: focus || error ? 2 : 1, borderColor: error ? color.danger : focus ? color.primary : color.lineStrong, paddingHorizontal: focus || error ? 13 : 14 }}>
         {prefix ? <Txt color={color.faint} style={{ marginRight: 6 }}>{prefix}</Txt> : null}
-        <TextInput accessibilityLabel={label} {...rest} multiline={multiline} placeholderTextColor={color.placeholder} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
-          style={[{ flex: 1, minHeight: multiline ? 88 : 48, paddingVertical: multiline ? 12 : 0, fontFamily: font.regular, fontSize: 16, color: color.ink, textAlignVertical: multiline ? 'top' : 'center' }, style]} />
+        <TextInput accessibilityLabel={label} {...rest} placeholder={placeholder ? tr(placeholder) : undefined} multiline={multiline} placeholderTextColor={color.placeholder} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+          style={[{ flex: 1, minHeight: multiline ? 88 : 48, paddingVertical: multiline ? 12 : 0, fontFamily: ur ? URDU_FONT : font.regular, fontSize: 16, color: color.ink, textAlignVertical: multiline ? 'top' : 'center', textAlign: ur ? 'right' : 'left' }, style]} />
         {suffix ? <Txt color={color.faint} style={{ marginLeft: 6 }}>{suffix}</Txt> : null}
       </View>
       {error ? <Txt v="small" color={color.danger}>{error}</Txt> : hint ? <Soft>{hint}</Soft> : null}
@@ -237,17 +242,19 @@ export function Field({ label, hint, error, prefix, suffix, style, multiline, ..
   );
 }
 export function SearchBar({ value, onChangeText, placeholder = 'Search' }: { value: string; onChangeText: (s: string) => void; placeholder?: string }) {
+  const { ur } = useLang();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: color.surface, borderRadius: radius.pill, borderWidth: 1, borderColor: color.line, paddingHorizontal: 14, height: 46 }}>
+    <View style={{ flexDirection: ur ? 'row-reverse' : 'row', alignItems: 'center', gap: 8, backgroundColor: color.surface, borderRadius: radius.pill, borderWidth: 1, borderColor: color.line, paddingHorizontal: 14, height: 46 }}>
       <Ionicons name="search" size={18} color={color.faint} />
-      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={color.placeholder} style={{ flex: 1, fontFamily: font.regular, fontSize: 15.5, color: color.ink }} />
+      <TextInput value={value} onChangeText={onChangeText} placeholder={tr(placeholder)} placeholderTextColor={color.placeholder} style={{ flex: 1, fontFamily: ur ? URDU_FONT : font.regular, fontSize: 15.5, color: color.ink, textAlign: ur ? 'right' : 'left' }} />
       {value ? <Pressable onPress={() => onChangeText('')} hitSlop={10}><Ionicons name="close-circle" size={18} color={color.placeholder} /></Pressable> : null}
     </View>
   );
 }
 export function Switch({ label, sub, value, onChange }: { label: string; sub?: string; value: boolean; onChange: (v: boolean) => void }) {
+  const { ur } = useLang();
   return (
-    <Pressable onPress={() => { tap(); onChange(!value); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+    <Pressable onPress={() => { tap(); onChange(!value); }} style={{ flexDirection: ur ? 'row-reverse' : 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
       <View style={{ flex: 1 }}><Txt v="bodyM">{label}</Txt>{sub ? <Soft>{sub}</Soft> : null}</View>
       <View style={{ width: 50, height: 30, borderRadius: 15, backgroundColor: value ? color.primary : '#E2D2C8', padding: 3, alignItems: value ? 'flex-end' : 'flex-start' }}><View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff' }} /></View>
     </Pressable>
@@ -279,10 +286,10 @@ export function Sheet({ visible, onClose, title, children, scroll, footer }: { v
 
 // ------------------------------------------------------------------ Page chrome
 export function TopBar({ title, subtitle, back, right, large }: { title: string; subtitle?: string; back?: boolean; right?: React.ReactNode; large?: boolean }) {
-  const L = useLayout();
+  const L = useLayout(); const { ur } = useLang();
   return (
-    <View style={{ paddingHorizontal: L.gutter, paddingTop: 10, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      {back ? <IconButton icon="arrow-back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} bg={color.surface} label="Back" /> : null}
+    <View style={{ paddingHorizontal: L.gutter, paddingTop: 10, paddingBottom: 8, flexDirection: ur ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
+      {back ? <IconButton icon={ur ? 'arrow-forward' : 'arrow-back'} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} bg={color.surface} label="Back" /> : null}
       <View style={{ flex: 1 }}>
         {subtitle ? <Txt v="label" color={color.primaryDark} style={{ textTransform: 'uppercase', letterSpacing: 0.8 }} lines={1}>{subtitle}</Txt> : null}
         <Txt v={large ? 'display' : 'h1'} lines={1} style={large ? { fontSize: L.cls === 'compact' ? 28 : 32 } : undefined}>{title}</Txt>

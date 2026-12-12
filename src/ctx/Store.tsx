@@ -6,6 +6,7 @@ import { migrate, type Db } from '../db/schema';
 import { getShop, saveShop, type Product, type Shop } from '../db/repo';
 import { removeAllProofs } from '../lib/attachments';
 import { Loading } from '../design';
+import { configure } from '../lib/tr';
 
 const NAME = 'billmate.db';
 export type Line = { id: string; name: string; price: number; cost: number; qty: number };
@@ -23,7 +24,9 @@ async function open(): Promise<{ db: Db; shop: Shop }> {
   await raw.execAsync('PRAGMA journal_mode = WAL;');
   const db = fromExpo(raw);
   await migrate(db);
-  return { db, shop: await getShop(db) };
+  const shop = await getShop(db);
+  configure({ business: shop.business });
+  return { db, shop };
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -39,6 +42,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const setShop = useCallback(async (shop: Shop) => {
     if (!state) return;
     await saveShop(state.db, shop);
+    configure({ business: shop.business });
     setState({ db: state.db, shop });
   }, [state]);
   const erase = useCallback(async () => {

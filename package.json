@@ -45,8 +45,9 @@
     "start": "expo start",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "test": "tsx tests/license.test.ts && tsx tests/hub.test.ts && tsx tests/trial.test.ts && tsx tests/repo.test.ts",
-    "license:project": "node tools/make-project.mjs"
+    "test": "tsx tests/license.test.ts && tsx tests/hub.test.ts && tsx tests/trial.test.ts && tsx tests/repo.test.ts && tsx tests/business.test.ts",
+    "license:project": "node tools/make-project.mjs",
+    "postinstall": "node scripts/fetch-font.mjs"
   },
   "private": true
 }

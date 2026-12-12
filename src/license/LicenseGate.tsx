@@ -4,7 +4,8 @@ import { AppState, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { useApp } from '../ctx/AppContext';
-import { Button, Card, Field, IconTile, Loading, Page, Row, Soft, Txt, color } from '../design';
+import { Button, Card, Field, IconTile, Loading, Page, Row, Segmented, Soft, Txt, color } from '../design';
+import { setLang, useLang, type Lang } from '../lib/lang';
 import { CREDIT } from '../lib/brand';
 import { getDeviceId } from './deviceId';
 import { activateLicense, CheckResult, checkSavedLicense, getTrialState, REASON_KEYS, refreshFromHub, startTrial } from './licenseClient';
@@ -20,7 +21,7 @@ export const useLicense = () => useContext(Ctx);
 export const useCan = () => { const i = useContext(Ctx); return (k: FeatureKey) => featureOn(i?.payload.features, k); };
 
 export default function LicenseGate({ children }: { children: ReactNode }) {
-  const { t, toast } = useApp();
+  const { t, toast } = useApp(); const { lang } = useLang();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<'loading' | 'ok' | 'locked'>('loading');
   const [info, setInfo] = useState<Info | null>(null);
@@ -91,6 +92,7 @@ export default function LicenseGate({ children }: { children: ReactNode }) {
   return (
     <Page title={t('licTitle')} subtitle="BillMate" large>
       <View style={{ gap: 14 }}>
+        <Segmented<Lang> items={[['en', 'English'], ['ur', 'اردو']]} value={lang} onChange={setLang} />
         <Row gap={12} style={{ marginBottom: 2 }}>
           <IconTile icon="receipt" size={52} />
           <View style={{ flex: 1 }}><Txt v="h2">Welcome to BillMate</Txt><Soft>Fast, simple billing for any shop or service.</Soft></View>

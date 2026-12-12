@@ -10,25 +10,29 @@ import LicenseGate from '../license/LicenseGate';
 import { LockScreen } from '../ui/LockScreen';
 import { hasPin, removePin } from '../lib/lock';
 import { color } from '../design';
+import Setup from '../ui/Setup';
+import { loadLang, URDU_FONT } from '../lib/lang';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Gate() {
-  const { erase } = useStore();
+  const { erase, shop } = useStore();
   const [locked, setLocked] = useState<boolean | null>(null);
   useEffect(() => { hasPin().then(setLocked); }, []);
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
+      {shop.business ? <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} /> : <Setup />}
       {locked ? <LockScreen onUnlock={() => setLocked(false)} onErase={async () => { await removePin(); await erase(); }} /> : null}
     </>
   );
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
-  useEffect(() => { if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded, fontError]);
-  if (!fontsLoaded && !fontError) return null;
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, [URDU_FONT]: require('../../assets/fonts/AlviNastaleeq.ttf') });
+  const [langReady, setLangReady] = useState(false);
+  useEffect(() => { loadLang().finally(() => setLangReady(true)); }, []);
+  useEffect(() => { if ((fontsLoaded || fontError) && langReady) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded, fontError, langReady]);
+  if ((!fontsLoaded && !fontError) || !langReady) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
