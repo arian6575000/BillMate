@@ -48,7 +48,7 @@ export default function Home() {
           <View key={t.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }}>
             <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: i === 0 ? color.accent : color.primaryTint, alignItems: 'center', justifyContent: 'center' }}><Txt v="smallM" color={i === 0 ? color.ink : color.primaryDark}>{i + 1}</Txt></View>
             <View style={{ flex: 1, gap: 6 }}>
-              <Row justify="space-between"><Txt v="bodyM" lines={1} style={{ flex: 1 }}>{t.name}</Txt><Txt v="smallM" color={color.soft} num>{t.qty} sold</Txt></Row>
+              <Row justify="space-between"><Txt v="bodyM" lines={1} style={{ flex: 1 }}>{t.name}</Txt><Txt v="smallM" color={color.soft} num>{`${t.qty} sold`}</Txt></Row>
               <View style={{ height: 6, borderRadius: 3, backgroundColor: color.primaryTint }}><View style={{ width: `${Math.max(6, (t.qty / topMax) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: color.primary }} /></View>
             </View>
           </View>

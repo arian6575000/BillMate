@@ -8,7 +8,8 @@ import { useCan } from '../license/LicenseGate';
 import { useLoad } from '../lib/hooks';
 import { getBill, setAttachment, voidBill } from '../db/repo';
 import { dateTime } from '../lib/range';
-import { TYPE_LABEL } from '../lib/receipt';
+import { getProfile, typeLabel } from '../business';
+import { useLang } from '../lib/lang';
 import { moneyMinor } from '../lib/format';
 import { sharePdf, systemPrint, thermalPrint, whatsappBill } from '../lib/share';
 import { removeProof } from '../lib/attachments';
@@ -17,7 +18,7 @@ import { ProofPicker } from '../ui/ProofPicker';
 export default function BillDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { db, shop } = useStore(); const { toast, confirm } = useApp(); const can = useCan();
-  const [busy, setBusy] = useState('');
+  const [busy, setBusy] = useState(''); const { lang } = useLang(); const prof = getProfile(shop.business);
   const [d, reload] = useLoad(() => getBill(db, id), [db, id]);
   if (!d) return <Loading />;
   const { bill, items } = d;
@@ -34,12 +35,13 @@ export default function BillDetail() {
   const line = (l: string, r: string) => <Row justify="space-between"><Soft>{l}</Soft><Txt num>{r}</Txt></Row>;
 
   return (
-    <Page title={`Bill #${bill.number}`} subtitle={TYPE_LABEL[bill.order_type]} back>
+    <Page title={`Bill #${bill.number}`} subtitle={typeLabel(prof, bill.order_type, lang)} back>
       <View style={{ gap: 14 }}>
         <Card style={{ gap: 8 }}>
           <Row justify="space-between"><Soft>{dateTime(bill.created_at)}</Soft>
             {bill.voided ? <Pill label="Cancelled" fg={color.danger} bg={color.dangerTint} /> : <Pill label={bill.method === 'cash' ? 'Cash' : 'Online'} fg={color.success} bg={color.successTint} icon="checkmark-circle" />}
           </Row>
+          {bill.ref ? line(prof?.ref ? prof.ref[lang] : 'Reference', bill.ref) : null}
           {bill.customer_name || bill.customer_phone ? <Txt v="bodyM">{`${bill.customer_name} ${bill.customer_phone}`.trim()}</Txt> : null}
           <Divider />
           {items.map((i, n) => <Row key={n} justify="space-between"><Txt style={{ flex: 1 }}>{i.qty} x {i.name}</Txt><Txt num>{moneyMinor(i.qty * i.price)}</Txt></Row>)}
