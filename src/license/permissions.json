@@ -4,7 +4,7 @@
     "code": "billmate",
     "platform": "android_apk",
     "icon": "receipt",
-    "description": "BillMate: billing, products, history and profit for fast food and cafes (offline, Android).",
+    "description": "BillMate: simple billing, items and services, history and profit for any shop or service business (offline, Android).",
     "current_version": "1.0.0",
     "min_supported_version": "1.0.0"
   },

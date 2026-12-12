@@ -75,7 +75,7 @@ export default function Sell() {
             </Pressable>
           );
         })}</Grid>
-      ) : <Card><EmptyState icon="fast-food-outline" title="Nothing to sell yet" text="Add products first, then tap them here." action="Go to products" onAction={() => router.push('/products')} /></Card>}
+      ) : <Card><EmptyState icon="pricetag-outline" title="Nothing to sell yet" text="Add products first, then tap them here." action="Go to products" onAction={() => router.push('/products')} /></Card>}
     </ScrollView>
   );
 
