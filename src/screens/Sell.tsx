@@ -11,28 +11,32 @@ import { moneyMinor, parseMinor } from '../lib/format';
 import { removeProof } from '../lib/attachments';
 import { ProofPicker } from '../ui/ProofPicker';
 import { ProductThumb } from '../ui/ProductThumb';
+import { getProfile, PROFILES } from '../business';
+import { useLang } from '../lib/lang';
 
 export default function Sell() {
-  const { db, shop, cart, add, setQty, clearCart } = useStore(); const { toast } = useApp(); const L = useLayout();
+  const { db, shop, cart, add, setQty, clearCart } = useStore(); const { toast } = useApp(); const L = useLayout(); const { lang } = useLang();
+  const prof = getProfile(shop.business) ?? PROFILES[PROFILES.length - 1]; const types = prof.types;
   const [q, setQ] = useState(''); const [cat, setCat] = useState('all'); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false);
-  const [type, setType] = useState<OrderType>('takeaway'); const [method, setMethod] = useState<Method>('cash');
+  const [type, setType] = useState<OrderType>(''); const [ref, setRef] = useState(''); const [method, setMethod] = useState<Method>('cash');
   const [name, setName] = useState(''); const [phone, setPhone] = useState('');
   const [discount, setDiscount] = useState(''); const [received, setReceived] = useState(''); const [proof, setProof] = useState('');
   const [d] = useLoad(async () => ({ cats: await listCategories(db), products: (await listProducts(db)).filter((p) => p.available) }), [db]);
 
   const products = (d?.products ?? []).filter((p) => (cat === 'all' || p.category_id === cat) && p.name.toLowerCase().includes(q.trim().toLowerCase()));
   const t = totals(cart, parseMinor(discount) ?? 0, shop.taxBps);
+  const curType = types.some((x) => x[0] === type) ? type : types[0][0];
   const count = cart.reduce((n, l) => n + l.qty, 0);
   const got = parseMinor(received);
   const setProofUri = (uri: string) => { if (proof && proof !== uri) removeProof(proof); setProof(uri); };
-  const reset = () => { clearCart(); setType('takeaway'); setMethod('cash'); setName(''); setPhone(''); setDiscount(''); setReceived(''); setProof(''); setOpen(false); };
+  const reset = () => { clearCart(); setType(''); setRef(''); setMethod('cash'); setName(''); setPhone(''); setDiscount(''); setReceived(''); setProof(''); setOpen(false); };
 
   const checkout = async () => {
     if (discount.trim() && parseMinor(discount) === null) { toast('Discount is not a valid amount', 'error'); return; }
     if (method === 'cash' && received.trim() && (got === null || got < t.total)) { toast('Cash received is less than the total', 'error'); return; }
     setBusy(true);
     try {
-      const id = await createBill(db, { orderType: type, customerName: name, customerPhone: phone, discount: t.discount, taxBps: shop.taxBps, method, received: got ?? t.total, attachment: proof, items: cart });
+      const id = await createBill(db, { orderType: curType, ref, customerName: name, customerPhone: phone, discount: t.discount, taxBps: shop.taxBps, method, received: got ?? t.total, attachment: proof, items: cart });
       if (method !== 'online') removeProof(proof);
       tap('success'); reset();
       router.push({ pathname: '/bill/[id]', params: { id } });
@@ -49,7 +53,7 @@ export default function Sell() {
     <View style={{ gap: 6 }}>
       <Row justify="space-between"><Soft>Subtotal</Soft><Txt num>{moneyMinor(t.subtotal)}</Txt></Row>
       {t.discount ? <Row justify="space-between"><Soft>Discount</Soft><Txt num color={color.danger}>-{moneyMinor(t.discount)}</Txt></Row> : null}
-      {t.tax ? <Row justify="space-between"><Soft>Tax ({shop.taxBps / 100}%)</Soft><Txt num>{moneyMinor(t.tax)}</Txt></Row> : null}
+      {t.tax ? <Row justify="space-between"><Soft>{`Tax (${shop.taxBps / 100}%)`}</Soft><Txt num>{moneyMinor(t.tax)}</Txt></Row> : null}
       <Divider />
       <Row justify="space-between"><Txt v="h2">Total</Txt><Txt v="h2" num color={color.primary}>{moneyMinor(t.total)}</Txt></Row>
     </View>
@@ -106,7 +110,8 @@ export default function Sell() {
         footer={<Button size="lg" icon="checkmark-circle" label={`Save bill · ${moneyMinor(t.total)}`} onPress={checkout} loading={busy} />}>
         {lines}
         <Divider />
-        <Segmented items={[['takeaway', 'Takeaway'], ['dinein', 'Dine in'], ['delivery', 'Delivery']]} value={type} onChange={setType} />
+        <Segmented items={types.map((x): [string, string] => [x[0], lang === 'ur' ? x[2] : x[1]])} value={curType} onChange={setType} />
+        {prof.ref ? <Field label={prof.ref[lang]} value={ref} onChangeText={setRef} autoCapitalize="characters" /> : null}
         <Row align="flex-start">
           <View style={{ flex: 1, minWidth: 0 }}><Field label="Customer (optional)" value={name} onChangeText={setName} /></View>
           <View style={{ flex: 1, minWidth: 0 }}><Field label="Phone (optional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" /></View>

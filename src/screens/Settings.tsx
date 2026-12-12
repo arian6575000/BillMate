@@ -8,10 +8,12 @@ import { usePinPrompt } from '../ui/PinPrompt';
 import { biometricAvailable, biometricEnabled, hasPin, removePin, setBiometric, setPin, verifyPin } from '../lib/lock';
 import * as BtPrinter from '../../modules/bt-printer/src';
 import { CREDIT } from '../lib/brand';
+import { PROFILES, getProfile } from '../business';
+import { setLang, useLang, type Lang } from '../lib/lang';
 
 export default function Settings() {
   const { shop, setShop, erase } = useStore(); const { toast, confirm } = useApp(); const lic = useLicense();
-  const [prompt, ask] = usePinPrompt();
+  const [prompt, ask] = usePinPrompt(); const { lang } = useLang(); const [pickBiz, setPickBiz] = useState(false); const prof = getProfile(shop.business);
   const [printers, setPrinters] = useState<BtPrinter.Printer[] | null>(null);
   const [pin, setHas] = useState(false); const [bio, setBio] = useState(false); const [bioOk, setBioOk] = useState(false);
   const refresh = async () => { setHas(await hasPin()); setBio(await biometricEnabled()); setBioOk(await biometricAvailable()); };
@@ -54,6 +56,10 @@ export default function Settings() {
         <EditRow icon="pricetag-outline" label="Tax" value={shop.taxBps ? String(shop.taxBps / 100) : ''} placeholder="No tax" suffix="%" keyboardType="decimal-pad" onSave={saveTax} />
         <EditRow icon="document-text-outline" label="Bill footer" value={shop.footer} placeholder="Thank you message" last onSave={(v) => patch({ footer: v })} />
       </ListCard>
+      <SectionHeader title="Language" />
+      <Segmented<Lang> items={[['en', 'English'], ['ur', 'اردو']]} value={lang} onChange={setLang} />
+      <SectionHeader title="Business type" />
+      <ListCard><ListRow leading={<IconTile icon={(prof?.icon ?? 'storefront') as any} size={40} />} title={prof ? prof.name[lang] : '-'} sub={prof ? prof.about[lang] : undefined} chevron last onPress={() => setPickBiz(true)} /></ListCard>
       <SectionHeader title="Printer" />
       <Card style={{ gap: 12 }}>
         <Row gap={12}>
@@ -80,6 +86,11 @@ export default function Settings() {
       <View style={{ height: 24 }} />
       <Soft center>{CREDIT}</Soft>
       {prompt}
+      <Sheet visible={pickBiz} onClose={() => setPickBiz(false)} title="Change business type" scroll>
+        <ListCard>{PROFILES.map((b, i) => <ListRow key={b.id} last={i === PROFILES.length - 1} leading={<IconTile icon={b.icon as any} size={40} tone={b.id === shop.business ? 'success' : 'primary'} />} title={b.name[lang]} sub={b.about[lang]}
+          trailing={b.id === shop.business ? <Pill label="Active" fg={color.success} bg={color.successTint} icon="checkmark-circle" /> : undefined}
+          onPress={async () => { await setShop({ ...shop, business: b.id }); setPickBiz(false); toast('Business type changed', 'success'); }} />)}</ListCard>
+      </Sheet>
       <Sheet visible={!!printers} onClose={() => setPrinters(null)} title="Paired devices" scroll>
         {printers?.length ? <ListCard>{printers.map((p, i) => <ListRow key={p.address} last={i === printers.length - 1} leading={<IconTile icon="print" size={40} />} title={p.name} sub={p.address} onPress={() => choose(p)} />)}</ListCard> : <Soft>No paired Bluetooth devices found.</Soft>}
       </Sheet>
