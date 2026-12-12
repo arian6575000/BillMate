@@ -93,7 +93,7 @@ export default function LicenseGate({ children }: { children: ReactNode }) {
       <View style={{ gap: 14 }}>
         <Row gap={12} style={{ marginBottom: 2 }}>
           <IconTile icon="receipt" size={52} />
-          <View style={{ flex: 1 }}><Txt v="h2">Welcome to BillMate</Txt><Soft>Fast billing for your cafe or food shop.</Soft></View>
+          <View style={{ flex: 1 }}><Txt v="h2">Welcome to BillMate</Txt><Soft>Fast, simple billing for any shop or service.</Soft></View>
         </Row>
         {trial.status === 'unused' && !error && !entering ? (
           <Card tone="primary" style={{ gap: 10 }}>
