@@ -1,5 +1,5 @@
-import { D } from './dict';
+import { translate as tl, type Lang } from './tr';
 
-export type Lang = 'en';
-export function translate(key: string, _lang: Lang = 'en'): string { return D[key] ?? key; }
+export type { Lang };
+export const translate = tl;
 export type TFn = (key: string, lang?: Lang) => string;
