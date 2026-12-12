@@ -1,6 +1,6 @@
 # BillMate (Android)
 
-Offline billing app for fast food and cafes. Expo (SDK 58) + React Native + TypeScript.
+Simple offline billing app for any shop or service business (car wash, salon, workshop, cafe, retail...). Expo (SDK 58) + React Native + TypeScript.
 
 Developed by RetailX Solution · 03286575000
 
