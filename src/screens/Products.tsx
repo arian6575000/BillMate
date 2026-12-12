@@ -7,7 +7,7 @@ import { useApp } from '../ctx/AppContext';
 import { useLoad } from '../lib/hooks';
 import { deleteCategory, deleteProduct, listCategories, listProducts, newId, saveCategory, saveProduct, type Product } from '../db/repo';
 import { moneyMinor, parseMinor } from '../lib/format';
-import { PRODUCT_ICONS } from '../lib/icons';
+import { PRODUCT_ICONS, DEFAULT_ICON } from '../lib/icons';
 import { pickImage, removeProof } from '../lib/attachments';
 import { ProductThumb } from '../ui/ProductThumb';
 
@@ -21,7 +21,7 @@ export default function Products() {
   const [d, reload] = useLoad(async () => ({ cats: await listCategories(db), products: await listProducts(db) }), [db]);
   const cats = d?.cats ?? [], products = (d?.products ?? []).filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
 
-  const blank = (): Form => ({ name: '', price: '', cost: '', cat: cats[0]?.id ?? '', icon: 'fast-food', available: true, image: '', origImage: '' });
+  const blank = (): Form => ({ name: '', price: '', cost: '', cat: cats[0]?.id ?? '', icon: DEFAULT_ICON, available: true, image: '', origImage: '' });
   const edit = (p: Product) => setForm({ id: p.id, name: p.name, price: String(p.price / 100), cost: p.cost ? String(p.cost / 100) : '', cat: p.category_id ?? '', icon: p.icon, available: !!p.available, image: p.image ?? '', origImage: p.image ?? '' });
   const save = async () => {
     if (!form) return;
@@ -68,10 +68,10 @@ export default function Products() {
               </View>
             </Pressable>
           ))}</Grid>
-        ) : <Card><EmptyState icon="cube-outline" title="No products" text="Add your items with their prices." action="Add product" onAction={() => setForm(blank())} /></Card>}
+        ) : <Card><EmptyState icon="cube-outline" title="No products" text="Add your items or services with their prices." action="Add product" onAction={() => setForm(blank())} /></Card>}
       </> : cats.length ? (
         <ListCard>{cats.map((c, i) => <ListRow key={c.id} last={i === cats.length - 1} leading={<IconTile icon="albums" size={44} tone="violet" />} title={c.name} sub={`${d!.products.filter((p) => p.category_id === c.id).length} products`} chevron onPress={() => setCat(c)} />)}</ListCard>
-      ) : <Card><EmptyState icon="albums-outline" title="No categories" text="Group products, e.g. Burgers, Drinks, Deals." action="Add category" onAction={onAdd} /></Card>}
+      ) : <Card><EmptyState icon="albums-outline" title="No categories" text="Group your items, e.g. Wash, Polish, Parts, Deals." action="Add category" onAction={onAdd} /></Card>}
 
       <Sheet visible={!!form} onClose={closeForm} title={form?.id ? 'Edit product' : 'New product'} scroll>
         {form ? <>
