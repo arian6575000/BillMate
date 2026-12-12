@@ -3,17 +3,18 @@ import type { Db } from './schema';
 
 export type Category = { id: string; name: string };
 export type Product = { id: string; category_id: string | null; name: string; price: number; cost: number; icon: string; available: number; image?: string };
-export type OrderType = 'takeaway' | 'dinein' | 'delivery';
+/** Key of the checkout order type; the allowed keys come from the business profile (older bills may hold 'takeaway' / 'dinein' / 'delivery'). */
+export type OrderType = string;
 export type Method = 'cash' | 'online';
 export type Bill = {
   id: string; number: number; created_at: number; order_type: OrderType; customer_name: string; customer_phone: string;
-  subtotal: number; discount: number; tax: number; total: number; cost_total: number; method: Method; received: number; attachment: string; voided: number;
+  subtotal: number; discount: number; tax: number; total: number; cost_total: number; method: Method; received: number; attachment: string; voided: number; ref: string;
 };
 export type BillItem = { name: string; qty: number; price: number; cost: number };
 export type Expense = { id: string; title: string; amount: number; created_at: number };
-export type Shop = { name: string; address: string; phone: string; taxBps: number; footer: string; paper: '58' | '80'; printerAddress: string; printerName: string };
+export type Shop = { name: string; address: string; phone: string; taxBps: number; footer: string; paper: '58' | '80'; printerAddress: string; printerName: string; business: string };
 
-export const DEFAULT_SHOP: Shop = { name: '', address: '', phone: '', taxBps: 0, footer: 'Thank you, come again!', paper: '58', printerAddress: '', printerName: '' };
+export const DEFAULT_SHOP: Shop = { name: '', address: '', phone: '', taxBps: 0, footer: 'Thank you, come again!', paper: '58', printerAddress: '', printerName: '', business: '' };
 
 export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -52,7 +53,7 @@ export const deleteProduct = async (db: Db, id: string) => { await db.runAsync('
 
 export type NewBill = {
   orderType: OrderType; customerName: string; customerPhone: string; discount: number; taxBps: number;
-  method: Method; received: number; attachment: string; items: BillItem[];
+  method: Method; received: number; attachment: string; items: BillItem[]; ref?: string;
 };
 export async function createBill(db: Db, b: NewBill, now = Date.now()): Promise<string> {
   if (!b.items.length) throw new Error('The cart is empty');
@@ -62,10 +63,10 @@ export async function createBill(db: Db, b: NewBill, now = Date.now()): Promise<
   await db.withTransactionAsync(async () => {
     const last = await db.getFirstAsync<{ n: number | null }>('SELECT MAX(number) AS n FROM bills');
     await db.runAsync(
-      `INSERT INTO bills (id, number, created_at, order_type, customer_name, customer_phone, subtotal, discount, tax, total, cost_total, method, received, attachment)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO bills (id, number, created_at, order_type, customer_name, customer_phone, subtotal, discount, tax, total, cost_total, method, received, attachment, ref)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [id, (last?.n ?? 0) + 1, now, b.orderType, b.customerName.trim(), b.customerPhone.trim(), t.subtotal, t.discount, t.tax, t.total, cost,
-        b.method, b.method === 'cash' ? Math.max(b.received, t.total) : t.total, b.method === 'online' ? b.attachment : '']);
+        b.method, b.method === 'cash' ? Math.max(b.received, t.total) : t.total, b.method === 'online' ? b.attachment : '', (b.ref ?? '').trim()]);
     for (const i of b.items) await db.runAsync('INSERT INTO bill_items (bill_id, name, qty, price, cost) VALUES (?, ?, ?, ?, ?)', [id, i.name, i.qty, i.price, i.cost]);
   });
   return id;
@@ -103,4 +104,23 @@ export async function stats(db: Db, from: number, to: number): Promise<Stats> {
   const s = r!;
   const expenses = e?.n ?? 0;
   return { ...s, expenses, profit: s.sales - s.tax - s.cost - expenses, top };
+}
+
+export type SeedCategory = { name: string; icon: string; items: { name: string; price: number }[] };
+/**
+ * Adds a business's sample categories and items (prices in minor units). Does nothing when the shop already has any,
+ * so choosing a business type later never duplicates or overwrites the owner's own items. Returns how many items were added.
+ */
+export async function seedCatalogue(db: Db, cats: SeedCategory[]): Promise<number> {
+  const have = await db.getFirstAsync<{ n: number }>('SELECT (SELECT COUNT(*) FROM products WHERE deleted = 0) + (SELECT COUNT(*) FROM categories WHERE deleted = 0) AS n');
+  if ((have?.n ?? 0) > 0 || !cats.length) return 0;
+  let n = 0;
+  await db.withTransactionAsync(async () => {
+    for (const c of cats) {
+      const cid = newId();
+      await saveCategory(db, { id: cid, name: c.name });
+      for (const i of c.items) { await saveProduct(db, { id: newId(), category_id: cid, name: i.name, price: i.price, cost: 0, icon: c.icon, available: 1, image: '' }); n++; }
+    }
+  });
+  return n;
 }
